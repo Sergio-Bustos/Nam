@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: nam-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      # El resto de variables (ver backend/.env.example) se cargan en el panel de Render.
