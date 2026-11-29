@@ -21,10 +21,12 @@ export async function initAuth() {
   const { data } = await sb.auth.getSession();
   session.user = data.session?.user ?? null;
   await loadProfile();
-  sb.auth.onAuthStateChange(async (_e, s) => {
+  // OJO: dentro de este callback NO se debe hacer `await` de llamadas a Supabase (se bloquea el login).
+  // Por eso el perfil se carga fuera del callback, con setTimeout.
+  sb.auth.onAuthStateChange((_event, s) => {
     const changed = (s?.user?.id ?? null) !== (session.user?.id ?? null);
     session.user = s?.user ?? null;
-    if (changed) { await loadProfile(); emit(); }
+    if (changed) setTimeout(() => loadProfile().then(emit).catch(emit), 0);
   });
 }
 
